@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+/* Tailwind v4 CSS-first theme. Custom tokens become utilities automatically:
+   --color-brand-500 -> bg-brand-500 / text-brand-500 / ring-brand-500, etc. */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-sora), var(--font-inter), sans-serif;
+
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+  --color-brand-900: #312e81;
+  --color-brand-950: #1e1b4b;
+
+  --radius-2xl: 1.125rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
+
+  --shadow-soft: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04),
+    0 12px 28px -14px rgba(16, 24, 40, 0.14);
+  --shadow-pop: 0 24px 48px -20px rgba(16, 24, 40, 0.28);
+  --shadow-glow: 0 10px 30px -10px rgba(79, 70, 229, 0.45);
+
+  --animate-fade-in: fade-in 0.25s ease-out;
+  --animate-slide-up: slide-up 0.3s ease-out;
+  --animate-toast-in: toast-in 0.2s ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  @apply bg-slate-50 font-sans text-slate-900 antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* Soft ambient background used on marketing/auth/booking pages */
+.bg-aurora {
+  background:
+    radial-gradient(60rem 60rem at 85% -10%, rgba(99, 102, 241, 0.14), transparent 60%),
+    radial-gradient(50rem 50rem at -10% 110%, rgba(129, 140, 248, 0.12), transparent 60%),
+    #f8fafc;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+}
+
+@layer components {
+  /* Buttons — grouped base selector avoids @apply-ing a component class (v4-safe) */
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost,
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm
+      font-semibold transition-all duration-150 focus:outline-none
+      focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2
+      disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-brand-600 text-white shadow-glow hover:bg-brand-700 hover:shadow-pop
+      active:translate-y-px;
+  }
+  .btn-secondary {
+    @apply border border-slate-200 bg-white text-slate-700 shadow-soft
+      hover:border-slate-300 hover:bg-slate-50 active:translate-y-px;
+  }
+  .btn-ghost {
+    @apply text-slate-600 hover:bg-slate-100;
+  }
+  .btn-danger {
+    @apply border border-rose-200 bg-white text-rose-600 hover:bg-rose-50
+      active:translate-y-px;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
+
+  /* Inputs */
+  .input {
+    @apply block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm
+      text-slate-900 shadow-soft transition-shadow placeholder:text-slate-400
+      focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10;
+  }
+  .input-error {
+    @apply border-rose-300 focus:border-rose-400 focus:ring-rose-500/10;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-slate-700;
+  }
+
+  /* Surfaces */
+  .card {
+    @apply rounded-3xl border border-slate-200/80 bg-white shadow-card;
+  }
+
+  /* Badges */
+  .badge,
+  .badge-brand,
+  .badge-slate,
+  .badge-emerald,
+  .badge-amber {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+  .badge-brand {
+    @apply bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100;
+  }
+  .badge-slate {
+    @apply bg-slate-100 text-slate-600;
+  }
+  .badge-emerald {
+    @apply bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-100;
+  }
+  .badge-amber {
+    @apply bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-100;
+  }
+}

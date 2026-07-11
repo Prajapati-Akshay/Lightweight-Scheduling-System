@@ -1,0 +1,101 @@
+// Slotly data model
+// -----------------
+// Design notes:
+// - Dates are stored as 'YYYY-MM-DD' strings and times as 'HH:mm' (24h) strings.
+//   This keeps all slot math timezone-free and deterministic across client/server;
+//   there is no ambiguity about which calendar day a slot belongs to.
+// - When an organizer generates a booking link, the current availability is
+//   *snapshotted* into LinkAvailabilityWindow rows. Editing availability afterwards
+//   never mutates already-shared links (stable, predictable public pages).
+// - Booking.@@unique([linkId, date, startTime]) is the hard guarantee against
+//   double-booking: even under concurrent requests the DB rejects the second insert.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  // Local quickstart uses SQLite (zero setup). To switch to PostgreSQL, change this
+  // to `postgresql` and set DATABASE_URL to your Postgres connection string.
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  availability AvailabilitySlot[]
+  links        BookingLink[]
+
+  @@map("users")
+}
+
+/// The organizer's saved availability (source of truth used when a link is generated).
+model AvailabilitySlot {
+  id        String   @id @default(cuid())
+  userId    String
+  date      String // 'YYYY-MM-DD'
+  startTime String // 'HH:mm'
+  endTime   String // 'HH:mm'
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("availability_slots")
+}
+
+/// A shareable public booking link. Owns its own snapshot of availability and its
+/// own bookings, so bookings on one link never affect another.
+model BookingLink {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  userId      String
+  slotMinutes Int      @default(30) // slot granularity for this link
+  createdAt   DateTime @default(now())
+
+  user     User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  windows  LinkAvailabilityWindow[]
+  bookings Booking[]
+
+  @@index([userId])
+  @@map("booking_links")
+}
+
+/// Snapshot of one availability window (a date + time range) attached to a link.
+model LinkAvailabilityWindow {
+  id        String @id @default(cuid())
+  linkId    String
+  date      String // 'YYYY-MM-DD'
+  startTime String // 'HH:mm'
+  endTime   String // 'HH:mm'
+
+  link BookingLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@index([linkId])
+  @@index([linkId, date])
+  @@map("link_windows")
+}
+
+/// A confirmed booking of a single slot on a link.
+model Booking {
+  id          String   @id @default(cuid())
+  linkId      String
+  date        String // 'YYYY-MM-DD'
+  startTime   String // 'HH:mm'  (slot start)
+  endTime     String // 'HH:mm'  (slot end)
+  bookedName  String?
+  bookedEmail String?
+  createdAt   DateTime @default(now())
+
+  link BookingLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  // Race-proof conflict guarantee: a given slot on a given link can be booked once.
+  @@unique([linkId, date, startTime])
+  @@index([linkId, date])
+  @@map("bookings")
+}
